@@ -1,1 +1,1 @@
-Welcome to the nosql1h19-plot-anaysis wiki!
+Welcome to the "Neo4j movies plot analysis" app wiki!
