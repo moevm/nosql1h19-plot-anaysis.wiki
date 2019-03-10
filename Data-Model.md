@@ -83,3 +83,6 @@ self-trust.'})`
       (JoelS)-[:PRODUCED]->(TheMatrix)
     ;
 
+* Пример запроса на выборку по свойствам
+
+`MATCH (m:Movie {origin: 'American', genre: 'epic'}) RETURN m`
