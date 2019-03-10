@@ -11,7 +11,6 @@
 * Сюжет (Plot)
 
 ## Описание модели данных
-
 Необходимо хранить два типа узлов - фильмы (метка Movie) и люди (метка Person), которые участвовали в его создании (актеры и режиссеры). Актеров и режиссеров будем разделять по типам связей (соответственно необходимо еще хранить и два типа связей - метки ACTED_IN и DIRECTED).
 ![data mockup](https://pp.userapi.com/c851224/v851224324/d443b/cfOTDJ55NqM.jpg)
 
@@ -46,3 +45,41 @@
 **V** = Vmovie + (5 + 2) * (Vperson + Vrel) = 468B + 7 * 48B = 804B
 #
 Датасет содержит почти что 35000 фильмов, следовательно хранение всех фильмов в Neo4j займет около 26Mb (датасет доступен для скачивания в размере 30Mb)
+
+## Сравнение количества запросов в модели
+* Пример запроса на создание узла, хранящего в себе фильм
+
+`CREATE (TheMatrix:Movie {title:'The Matrix', released:1999, origin:'American', genre:'epic', plot:'A programmer is 
+brought back to reason and reality when learning he was living in a program created by gigantic machines which make 
+human birth artificial. In order to set humanity free, Neo will have to face many enemies by using technologies and 
+self-trust.'})`
+* Пример запроса на создание узла, хранящего в себе человека (актера, режиссера)
+
+`CREATE (Keanu:Person {name:'Keanu Reeves'})`
+* Пример запроса на создание отношения (ACTED_IN или DIRECTED) между человеком (актером, режиссером) и фильмом
+
+`(Keanu)-[:ACTED_IN]->(TheMatrix)`
+
+**Пример итогового запроса на добавление одного фильма в базу**
+
+    CREATE (TheMatrix:Movie {title:'The Matrix', released:1999, origin:'American', genre:'epic', plot:'A programmer is 
+    brought back to reason and reality when learning he was living in a program created by gigantic machines which make 
+    human birth artificial. In order to set humanity free, Neo will have to face many enemies by using technologies and 
+    self-trust.'})
+    CREATE (Keanu:Person {name:'Keanu Reeves'})
+    CREATE (Carrie:Person {name:'Carrie-Anne Moss'})
+    CREATE (Laurence:Person {name:'Laurence Fishburne'})
+    CREATE (Hugo:Person {name:'Hugo Weaving'})
+    CREATE (LillyW:Person {name:'Lilly Wachowski'})
+    CREATE (LanaW:Person {name:'Lana Wachowski'})
+    CREATE (JoelS:Person {name:'Joel Silver'})
+    CREATE
+      (Keanu)-[:ACTED_IN]->(TheMatrix),
+      (Carrie)-[:ACTED_IN]->(TheMatrix),
+      (Laurence)-[:ACTED_IN]->(TheMatrix),
+      (Hugo)-[:ACTED_IN]->(TheMatrix),
+      (LillyW)-[:DIRECTED]->(TheMatrix),
+      (LanaW)-[:DIRECTED]->(TheMatrix),
+      (JoelS)-[:PRODUCED]->(TheMatrix)
+    ;
+
