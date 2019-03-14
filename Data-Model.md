@@ -55,16 +55,16 @@ V(N) = N * (Vmovie + (5 + 2) * (Vperson + Vrel))
 ## Сравнение количества запросов в модели
 * Пример запроса на создание узла, хранящего в себе фильм
 
-`CREATE (TheMatrix:Movie {title:'The Matrix', released:1999, origin:'American', genre:'epic', plot:'A programmer is 
-brought back to reason and reality when learning he was living in a program created by gigantic machines which make 
-human birth artificial. In order to set humanity free, Neo will have to face many enemies by using technologies and 
-self-trust.'})`
+        CREATE (TheMatrix:Movie {title:'The Matrix', released:1999, origin:'American', genre:'epic', plot:'A programmer is 
+        brought back to reason and reality when learning he was living in a program created by gigantic machines which 
+        make human birth artificial. In order to set humanity free, Neo will have to face many enemies by using 
+        technologies and self-trust.'});
 * Пример запроса на создание узла, хранящего в себе человека (актера, режиссера)
 
-`CREATE (Keanu:Person {name:'Keanu Reeves'})`
+        CREATE (Keanu:Person {name:'Keanu Reeves'});
 * Пример запроса на создание отношения (ACTED_IN или DIRECTED) между человеком (актером, режиссером) и фильмом
 
-`(Keanu)-[:ACTED_IN]->(TheMatrix)`
+        (Keanu)-[:ACTED_IN]->(TheMatrix);
 
 **Пример итогового запроса на добавление одного фильма в базу**
 
@@ -91,7 +91,22 @@ self-trust.'})`
 
 * Пример запроса на выборку по свойствам
 
-`MATCH (m:Movie {origin: 'American', genre: 'epic'}) RETURN m`
+        MATCH (m:Movie {origin: 'American', genre: 'epic'}) 
+        RETURN m
+        ;
+
+* Пример запроса на выборку по временному периоду  
+
+        MATCH (m:Movie) 
+        WHERE m.released >= 1999 AND m.released <= 2005
+        RETURN m
+        ;
+
+* Пример запроса на поиск изолированных групп
+
+        MATCH (m:Movie) 
+        RETURN m
+        ;
 
 ## SQL модель данных
 В реляционной модели можно было бы хранить данные следующим самым оптимальным способом:  
