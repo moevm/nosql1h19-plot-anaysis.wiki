@@ -1,4 +1,4 @@
-## Описание тестируемого датасета
+# Описание тестируемого датасета
 
 [Выбранный датасет](https://www.kaggle.com/jrobischon/wikipedia-movie-plots) содержит следующие поля:
 * Год выпуска (Release Year)
@@ -10,6 +10,7 @@
 * Адрес страницы фильма на википедии (Wiki Page)
 * Сюжет (Plot)
 
+# NoSQL модель данных (Neo4j)
 ## Описание модели данных
 Необходимо хранить два типа узлов - фильмы (метка Movie) и люди (метка Person), которые участвовали в его создании (актеры и режиссеры). Актеров и режиссеров будем разделять по типам связей (соответственно необходимо еще хранить и два типа связей - метки ACTED_IN и DIRECTED).
 ![data mockup](https://pp.userapi.com/c851224/v851224324/d443b/cfOTDJ55NqM.jpg)
@@ -117,11 +118,12 @@ QueryNum(35000) = 35000 * (1 + 2 * (5 + 2)) = 525 000 запросов на до
         RETURN m
         ;
 
-## SQL модель данных
+# SQL модель данных
+## Описание модели данных
 В реляционной модели можно было бы хранить данные следующим самым оптимальным способом:  
 * Пять таблиц. Основные - "Фильмы", "Актеры", "Режиссеры". Дополнительные, возникающие по правилам генерации отношений из-за связей сущностей Фильмы-Актеры и Фильмы-Режиссеры, представляющих собой связи многие-ко-многим - "Играет в", "Снимает".
 ![sql data](https://pp.userapi.com/c850728/v850728734/d92ad/MS0D7sMNYKQ.jpg)
-
+## Вычисление примерного объема данных
 * Таблица "Фильмы"
   - movie_id - INT 4b
   - title - VARCHAR(N), по байту на CHAR N ~ 10
@@ -159,4 +161,45 @@ V(N) = N * (Vm + (Na + Nd) * (Vad + Vmm)), где
 * N - количество фильмов  
 
 V(35000) = 35000 * (Vm + (5 + 2) * (Vad + Vmm)) = 15.4Mb  
+## Сравнение количества запросов в модели
+* Пример запроса на добавление записи в таблицу "Фильм"
+
+        INSERT INTO Фильмы (title, released, origin, genre, plot) values('The Matrix', 1999, 'American', 'epic', 'A 
+        programmer is brought back to reason and reality when learning he was living in a program created by gigantic 
+        machines which make human birth artificial. In order to set humanity free, Neo will have to face many enemies by 
+        using technologies and self-trust.');
+* Пример запросов на добавление записей в таблицы "Актер", "Режиссер"
+
+        INSERT INTO Актеры (name) values('Quentin Tarantino');
+        INSERT INTO Режиссеры (name) values('Quentin Tarantino');
+* Пример запросов на добавление записей в таблицы "Снимает", "Играет в"
+
+        INSERT INTO Снимает (movie_id, director_id) values('Reservoir dogs', 'Quentin Tarantino');
+        INSERT INTO 'Играет в' (movie_id, actor_id) values('Reservoir dogs', 'Quentin Tarantino');
 #
+**Пример итогового запроса на добавление одного фильма в базу**
+
+        INSERT INTO Фильмы (title, released, origin, genre, plot) values('The Matrix', 1999, 'American', 'epic', 'A 
+        programmer is brought back to reason and reality when learning he was living in a program created by gigantic 
+        machines which make human birth artificial. In order to set humanity free, Neo will have to face many enemies by 
+        using technologies and self-trust.');
+        INSERT INTO Актеры (name) values('Keanu Reeves');
+        INSERT INTO "Играет в" (movie_id, actor_id) values('The Matrix', LAST_INSERT_ID());
+        INSERT INTO Режиссеры (name) values('Lilly Wachowski');
+        INSERT INTO "Снимает" (movie_id, actor_id) values('The Matrix', LAST_INSERT_ID());  
+Таким образом формула количества запросов для одного фильма точно такая же, как и в NoSQL модели:  
+QueryNum = 1 + 2 * (Na + Nd), где  
+* Na - среднее количество актеров на фильм,  
+* Nd - среднее количество режиссеров на фильм.  
+Т.е. 525 000 запросов на создание 35 000 фильмов
+#
+* Пример запроса на выборку по полям
+
+        SELECT * 
+        FROM Фильмы 
+        WHERE Фильмы.origin == 'American' AND Фильмы.genre == 'epic'
+        AND Фильмы.released >= 1999 AND Фильмы.released <= 2005
+* Пример запроса на поиск изолированных групп
+
+        SELECT * 
+        FROM Фильмы 
