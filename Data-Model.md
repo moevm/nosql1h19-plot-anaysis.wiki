@@ -114,8 +114,10 @@ QueryNum(35000) = 35000 * (1 + 2 * (5 + 2)) = 525 000 запросов на до
 
 * Пример запроса на поиск изолированных групп
 
-        MATCH (m:Movie) 
-        RETURN m
+        call algo.unionFind.stream(null,null,{})
+        yield nodeId, setId
+        return algo.getNodeById(nodeId).title as fragId, setId
+        order by setId, fragId
         ;
 
 # SQL модель данных
@@ -199,7 +201,4 @@ QueryNum = 1 + 2 * (Na + Nd), где
         FROM Фильмы 
         WHERE Фильмы.origin == 'American' AND Фильмы.genre == 'epic'
         AND Фильмы.released >= 1999 AND Фильмы.released <= 2005
-* Пример запроса на поиск изолированных групп
 
-        SELECT * 
-        FROM Фильмы 
